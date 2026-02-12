@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>💋 Kiss Day</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin:0; background:#1a050a; font-family: sans-serif; text-align: center; color: white; overflow-x: hidden; }
+        .ui { position: relative; z-index:10; padding:20px; }
+        .meter { width:80%; height:15px; background:#333; margin:15px auto; border-radius:10px; border:1px solid #ff4d6d; }
+        #fill { width:0%; height:100%; background:#ff4d6d; transition:0.3s; }
+        .btn { background:#ff4d6d; border: none; color: white; padding:15px; border-radius:25px; font-weight: bold; margin:10px; cursor: pointer; }
+        .heart { position: absolute; pointer-events: none; animation: float 2s linear forwards; color:#ff4d6d; }
+        @keyframes float { to { transform: translateY(-100vh) scale(2); opacity:0; } }
+        .kiss { position: absolute; font-size:40px; cursor: pointer; user-select: none; z-index: 5; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body onpointerdown="spawnHeart(event)">
+    <div class="ui">
+        <h1>💋 Progress: <span id="p-text">0</span>%</h1>
+        <div class="meter"><div id="fill"></div></div>
+
+        <div id="s1">
+            <h3>Where did we go on our first Date? 🍿</h3>
+            <button class="btn" onclick="nextStage(1, true)">Cinema</button>
+            <button class="btn" onclick="nextStage(1, false)">Pet Store</button>
+        </div>
+
+        <div id="s2" class="hidden">
+            <h3>Who do I like more? </h3>
+            <button class="btn" onclick="nextStage(2, false)">Dumpling</button>
+            <button class="btn" onclick="nextStage(2, true)">Pau</button>
+        </div>
+
+        <div id="s3" class="hidden">
+            <h3>Who is the more Pervy one? </h3>
+            <button class="btn" onclick="nextStage(3, true)">MochiGirl</button>
+            <button class="btn" onclick="nextStage(3, false)">DinoBoy</button>
+        </div>
+
+        <div id="s4" class="hidden">
+            <h3>Do u know who I love the most?</h3>
+            <button class="btn" onclick="nextStage(4, true)">Mochi Bum Bum</button>
+            <button class="btn" onclick="nextStage(4, true)">Mochi Bum Bum</button>
+        </div>
+
+        <div id="s5" class="hidden">
+            <h3>Catch 10 Kisses! Score: <span id="score">0</span></h3>
+        </div>
+
+        <div id="s6" class="hidden">
+    <h3>Memory Unlocked: 🎥</h3>
+    <p>I still remember we shared our first kiss in the dark theater</p>
+    <img src="image.jpg" 
+     style="display: block; width: 300px; height: auto; border-radius: 15px; margin: 15px auto; border: 2px solid #ff4d6d;">
+    <br>
+    <button class="btn" onclick="nextStage(6, true)">Open Final Vault</button>
+</div>
+
+        <div id="s7" class="hidden">
+            <h2>🏆 YOU DID IT!</h2>
+            <button class="btn" style="background:#25d366" onclick="claim()">Claim Real Kiss (WhatsApp) 💋</button>
+        </div>
+    </div>
+
+    <script>
+        let prog = 0, score = 0;
+        function update() { 
+            document.getElementById('fill').style.width = prog + '%';
+            document.getElementById('p-text').innerText = Math.round(prog);
+        }
+        function spawnHeart(e) {
+            const h = document.createElement('div'); h.innerHTML = '❤️'; h.className = 'heart';
+            h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+            document.body.appendChild(h); setTimeout(() => h.remove(), 2000);
+        }
+        function nextStage(s, correct) {
+            if(!correct && s < 5) return alert("Wrong! Try again ❤️");
+            
+            document.getElementById('s'+s).classList.add('hidden');
+            prog += 15; update();
+
+            if(s < 4) {
+                document.getElementById('s'+(s+1)).classList.remove('hidden');
+            } else if (s === 4) {
+                startCatcher();
+            } else if (s === 6) {
+                prog = 100; update();
+                document.getElementById('s7').classList.remove('hidden');
+            }
+        }
+        function startCatcher() {
+            document.getElementById('s5').classList.remove('hidden');
+            let game = setInterval(() => {
+                const k = document.createElement('div'); k.innerHTML = '💋'; k.className = 'kiss';
+                k.style.left = Math.random()*80+10 + '%'; k.style.top = '-50px';
+                k.onpointerdown = (e) => { 
+                    e.stopPropagation(); score++; 
+                    document.getElementById('score').innerText = score; k.remove();
+                    if(score >= 10) { 
+                        clearInterval(game); prog = 85; update();
+                        document.getElementById('s5').classList.add('hidden');
+                        document.getElementById('s6').classList.remove('hidden');
+                    }
+                };
+                document.body.appendChild(k);
+                k.animate([{top:'-50px'}, {top:'100vh'}], 3000).onfinish = () => k.remove();
+            }, 800);
+        }
+        function claim() {
+            window.open("https://wa.me/+60199603426?text=Vault%20Unlocked!%20I%20want%20my%20kiss!%20💋");
+        }
+    </script>
+</body>
+</html>
